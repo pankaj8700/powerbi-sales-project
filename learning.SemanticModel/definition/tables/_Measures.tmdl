@@ -1,0 +1,82 @@
+table _Measures
+	lineageTag: ad427b1f-dec9-4a5a-bb88-ec22c7e45c11
+
+	measure 'Total Qty' = Sum(orders[Qty])
+		formatString: 0
+		lineageTag: 72fe4fe0-c7bf-4722-aa1a-2eb4fef0dcd8
+
+	measure 'Gross Revenue' = SUMX(orders, orders[Qty]* orders[UnitPrice])
+		lineageTag: 6497f1f1-203d-4cd2-8537-86f2d4a0bf2e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Cost' = SUMX(orders, orders[Qty]*RELATED(products[CostPrice]))
+		lineageTag: e57a8575-fb0c-444f-84f6-9378a97a4a3c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gross Profit' = [Gross Revenue] - [Total Cost]
+		lineageTag: fc0b5c4f-7626-4483-9c1e-0da6a7d1e864
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Completed Revenue' = CALCULATE([Gross Revenue], orders[Status]="Completed")
+		lineageTag: 7fe64a31-bc71-4fbe-9b69-a4e4d92dde24
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'High Value Completed Revenue' = CALCULATE([Gross Revenue],orders[Status]= "Completed" && orders[UnitPrice]>1000)
+		lineageTag: c451f1ef-6510-4cf0-a672-bb230f7f073f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Completed Revenue (Keep)' = CALCULATE([Gross Revenue], KEEPFILTERS(orders[Status]= "Completed"))
+		lineageTag: 44993a4d-b354-4cf8-aa4e-7a70660eb22c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% of Category Revenue' = DIVIDE([Gross Revenue], CALCULATE([Gross Revenue], REMOVEFILTERS(products[Category])))
+		formatString: 0.00
+		lineageTag: 2fc578ea-b4d7-415b-a8fd-ce28e664228f
+
+	measure 'Revenue MTD' = CALCULATE([Gross Revenue], DATESMTD(DimDate[Date]))
+		lineageTag: 895a1d31-614c-4741-909f-899687984c45
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue MTD %' =
+			
+			Var CurrRev = [Gross Revenue]
+			Var PrevRev = CALCULATE([Gross Revenue], DATEADD(DimDate[Date],-1, MONTH))
+			Return DIVIDE(CurrRev-PrevRev,PrevRev)
+		lineageTag: 1aac6169-1f3c-4a2b-8e66-09d1a085e5d4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Profit Margin %' = DIVIDE([Gross Profit], [Gross Revenue])
+		lineageTag: d0323cb0-2bbf-4652-83e0-e1169d009eca
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 46dd1783-ddcb-4af1-8eb2-e2c2a63d9227
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

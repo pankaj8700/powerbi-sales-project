@@ -1,0 +1,9 @@
+relationship AutoDetected_3d9e0b18-01bb-48ac-8d47-fcf1c3491c04
+	fromColumn: orders.ProductID
+	toColumn: products.ProductID
+
+relationship 6e149f13-fbbd-d3eb-804e-816ee8f83b26
+	crossFilteringBehavior: bothDirections
+	fromColumn: orders.OrderDate
+	toColumn: DimDate.Date
+

@@ -1,0 +1,126 @@
+table orders
+	lineageTag: 948ac45c-ad34-45ba-aa3a-ff3ee1ead02f
+
+	refreshPolicy
+		policyType: basic
+		rollingWindowGranularity: year
+		rollingWindowPeriods: 3
+		incrementalGranularity: day
+		incrementalPeriods: 7
+		incrementalPeriodsOffset: -1
+		sourceExpression =
+			let
+			    Source = Csv.Document(File.Contents("C:\Users\Lenovo\Downloads\orders.csv"),[Delimiter=",", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+			    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"OrderID", type text}, {"OrderDate", type text}, {"CustomerName", type text}, {"ProductID", type text}, {"Qty", Int64.Type}, {"UnitPrice", type number}, {"Region", type text}, {"Status", type text}}),
+			    #"Removed Duplicates" = Table.Distinct(#"Changed Type", {"OrderID"}),
+			    #"Capitalized Each Word" = Table.TransformColumns(#"Removed Duplicates",{{"OrderID", Text.Proper, type text}}),
+			    #"Changed Type with Locale" = Table.TransformColumnTypes(#"Capitalized Each Word", {{"OrderDate", type date}}, "en-US"),
+			    #"Capitalized Each Word1" = Table.TransformColumns(Table.TransformColumnTypes(#"Changed Type with Locale", {{"OrderDate", type text}, {"Qty", type text}, {"UnitPrice", type text}}, "en-IN"),{{"OrderID", Text.Proper, type text}, {"OrderDate", Text.Proper, type text}, {"CustomerName", Text.Proper, type text}, {"ProductID", Text.Proper, type text}, {"Qty", Text.Proper, type text}, {"UnitPrice", Text.Proper, type text}, {"Region", Text.Proper, type text}, {"Status", Text.Proper, type text}}),
+			    #"Trimmed Text" = Table.TransformColumns(#"Capitalized Each Word1",{{"OrderID", Text.Trim, type text}, {"OrderDate", Text.Trim, type text}, {"CustomerName", Text.Trim, type text}, {"ProductID", Text.Trim, type text}, {"Qty", Text.Trim, type text}, {"UnitPrice", Text.Trim, type text}, {"Region", Text.Trim, type text}, {"Status", Text.Trim, type text}}),
+			    #"Cleaned Text" = Table.TransformColumns(#"Trimmed Text",{{"OrderID", Text.Clean, type text}, {"OrderDate", Text.Clean, type text}, {"CustomerName", Text.Clean, type text}, {"ProductID", Text.Clean, type text}, {"Qty", Text.Clean, type text}, {"UnitPrice", Text.Clean, type text}, {"Region", Text.Clean, type text}, {"Status", Text.Clean, type text}}),
+			    #"Changed Type1" = Table.TransformColumnTypes(#"Cleaned Text",{{"UnitPrice", type number}}),
+			    #"Filtered Rows" = Table.SelectRows(#"Changed Type1", each ([Status] <> "Pending")),
+			    #"Changed Type2" = Table.TransformColumnTypes(#"Filtered Rows",{{"OrderDate", type datetime}, {"Qty", Int64.Type}}),
+			    #"Filtered Rows1" = Table.SelectRows(#"Changed Type2", each [OrderDate] >= RangeStart and [OrderDate] < RangeEnd)
+			in
+			    #"Filtered Rows1"
+
+	column OrderID
+		dataType: string
+		lineageTag: b1a08686-56b3-4d40-81d2-89c2a3200e14
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderDate
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 12cfd70d-6bb2-40de-81f8-af9959b03fb4
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerName
+		dataType: string
+		lineageTag: e59d3637-4cd4-4594-abe3-35da5fa12e88
+		summarizeBy: none
+		sourceColumn: CustomerName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductID
+		dataType: string
+		isHidden
+		lineageTag: ce00e4bb-bbb9-496a-8266-e54ff1ce18ac
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 1975d8d7-09a6-405a-9d76-dde24bc451f5
+		summarizeBy: sum
+		sourceColumn: Qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitPrice
+		dataType: double
+		lineageTag: 988b0ce7-0258-4dc5-b4d7-ee2b1c684c6a
+		summarizeBy: sum
+		sourceColumn: UnitPrice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Region
+		dataType: string
+		lineageTag: 34e8c720-f945-4245-ac9b-d19c542bcea4
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: a05292f7-f732-4c42-a051-1ce6a48b0a85
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Lenovo\Downloads\orders.csv"),[Delimiter=",", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"OrderID", type text}, {"OrderDate", type text}, {"CustomerName", type text}, {"ProductID", type text}, {"Qty", Int64.Type}, {"UnitPrice", type number}, {"Region", type text}, {"Status", type text}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Changed Type", {"OrderID"}),
+				    #"Capitalized Each Word" = Table.TransformColumns(#"Removed Duplicates",{{"OrderID", Text.Proper, type text}}),
+				    #"Changed Type with Locale" = Table.TransformColumnTypes(#"Capitalized Each Word", {{"OrderDate", type date}}, "en-US"),
+				    #"Capitalized Each Word1" = Table.TransformColumns(Table.TransformColumnTypes(#"Changed Type with Locale", {{"OrderDate", type text}, {"Qty", type text}, {"UnitPrice", type text}}, "en-IN"),{{"OrderID", Text.Proper, type text}, {"OrderDate", Text.Proper, type text}, {"CustomerName", Text.Proper, type text}, {"ProductID", Text.Proper, type text}, {"Qty", Text.Proper, type text}, {"UnitPrice", Text.Proper, type text}, {"Region", Text.Proper, type text}, {"Status", Text.Proper, type text}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Capitalized Each Word1",{{"OrderID", Text.Trim, type text}, {"OrderDate", Text.Trim, type text}, {"CustomerName", Text.Trim, type text}, {"ProductID", Text.Trim, type text}, {"Qty", Text.Trim, type text}, {"UnitPrice", Text.Trim, type text}, {"Region", Text.Trim, type text}, {"Status", Text.Trim, type text}}),
+				    #"Cleaned Text" = Table.TransformColumns(#"Trimmed Text",{{"OrderID", Text.Clean, type text}, {"OrderDate", Text.Clean, type text}, {"CustomerName", Text.Clean, type text}, {"ProductID", Text.Clean, type text}, {"Qty", Text.Clean, type text}, {"UnitPrice", Text.Clean, type text}, {"Region", Text.Clean, type text}, {"Status", Text.Clean, type text}}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Cleaned Text",{{"UnitPrice", type number}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type1", each ([Status] <> "Pending")),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Filtered Rows",{{"OrderDate", type datetime}, {"Qty", Int64.Type}}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Changed Type2", each [OrderDate] >= RangeStart and [OrderDate] < RangeEnd)
+				in
+				    #"Filtered Rows1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

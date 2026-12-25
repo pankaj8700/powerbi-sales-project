@@ -1,0 +1,28 @@
+DEFINE
+	VAR __DS0Core = 
+		SUMMARIZE(
+			VALUES('Metric Selector'),
+			'Metric Selector'[Metric Selector Fields],
+			'Metric Selector'[Metric Selector Order],
+			'Metric Selector'[Metric Selector]
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(
+			101,
+			__DS0Core,
+			'Metric Selector'[Metric Selector Order],
+			1,
+			'Metric Selector'[Metric Selector],
+			1,
+			'Metric Selector'[Metric Selector Fields],
+			1
+		)
+
+EVALUATE
+	__DS0PrimaryWindowed
+
+ORDER BY
+	'Metric Selector'[Metric Selector Order],
+	'Metric Selector'[Metric Selector],
+	'Metric Selector'[Metric Selector Fields]

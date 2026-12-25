@@ -1,0 +1,56 @@
+table products
+	lineageTag: 79887c70-6678-40e0-a72e-0bb3be93a460
+
+	column ProductID
+		dataType: string
+		lineageTag: 4cbc268b-77b1-4a6e-9a33-1b672548543c
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductName
+		dataType: string
+		lineageTag: 6816008e-a0f8-49a1-9781-b6d7e8b95d23
+		summarizeBy: none
+		sourceColumn: ProductName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 30434561-cd9a-4abe-bf1e-982713682737
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column CostPrice
+		dataType: string
+		lineageTag: 35aa8dd4-ab0b-498a-b5bb-758411cd152e
+		summarizeBy: none
+		sourceColumn: CostPrice
+
+		annotation SummarizationSetBy = Automatic
+
+	partition products = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Lenovo\Downloads\products.csv"),[Delimiter=",", Columns=4, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ProductID", type text}, {"ProductName", type text}, {"Category", type text}, {"CostPrice", Int64.Type}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Changed Type", {"ProductID"}),
+				    #"Capitalized Each Word" = Table.TransformColumns(#"Removed Duplicates",{{"ProductID", Text.Proper, type text}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Capitalized Each Word",{{"ProductID", Text.Trim, type text}}),
+				    #"Cleaned Text" = Table.TransformColumns(#"Trimmed Text",{{"ProductID", Text.Clean, type text}}),
+				    #"Trimmed Text1" = Table.TransformColumns(Table.TransformColumnTypes(#"Cleaned Text", {{"CostPrice", type text}}, "en-IN"),{{"ProductID", Text.Trim, type text}, {"ProductName", Text.Trim, type text}, {"Category", Text.Trim, type text}, {"CostPrice", Text.Trim, type text}}),
+				    #"Cleaned Text1" = Table.TransformColumns(#"Trimmed Text1",{{"ProductID", Text.Clean, type text}, {"ProductName", Text.Clean, type text}, {"Category", Text.Clean, type text}, {"CostPrice", Text.Clean, type text}}),
+				    #"Capitalized Each Word1" = Table.TransformColumns(#"Cleaned Text1",{{"ProductID", Text.Proper, type text}, {"ProductName", Text.Proper, type text}, {"Category", Text.Proper, type text}, {"CostPrice", Text.Proper, type text}})
+				in
+				    #"Capitalized Each Word1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

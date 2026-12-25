@@ -1,0 +1,5 @@
+# Power BI local / temp artifacts
+**/.pbi/localSettings.json
+**/cache.abf
+**/.DS_Store
+Thumbs.db

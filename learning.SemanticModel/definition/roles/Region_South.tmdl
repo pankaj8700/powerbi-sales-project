@@ -1,0 +1,7 @@
+role Region_South
+	modelPermission: read
+
+	tablePermission orders = [Region] == "South"
+
+	annotation PBI_Id = f5c047b4589d4a4b85618bb1b0cbc3c5
+

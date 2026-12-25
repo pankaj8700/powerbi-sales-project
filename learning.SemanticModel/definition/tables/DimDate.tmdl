@@ -1,0 +1,57 @@
+table DimDate
+	lineageTag: aab5366d-fb42-42d1-a7bc-cbc1ba9e74a3
+
+	column Date
+		formatString: General Date
+		lineageTag: a15bd00c-51a5-4313-91ad-c929a202d6db
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: 341b37b5-095b-4c67-8a29-8a08f2219fbe
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNo
+		formatString: 0
+		lineageTag: b0af24f3-fdd2-4fde-9fcb-93f0e0078351
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthNo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: cd3b43ff-0f71-4001-a2e4-9fc3a4db657e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year-Month
+		lineageTag: 33ee327c-33da-4238-b566-d3022203e89f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year-Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimDate = calculated
+		mode: import
+		source =
+				ADDCOLUMNS(CALENDAR(MIN(orders[OrderDate]),max(orders[OrderDate])),
+				                        "Year", YEAR([Date]),
+				                        "MonthNo", MONTH([Date]),
+				                        "Month", FORMAT([Date],"MMM"),
+				                        "Year-Month", FORMAT([Date],"YY-MM"))
+
+	annotation PBI_Id = 9737918a5f5a4b80ba9c47a1de2b2649
+
